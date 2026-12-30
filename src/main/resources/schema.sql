@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS article;
+DROP TABLE IF EXISTS authority;
+DROP TABLE IF EXISTS member;
+
 CREATE TABLE member (
     id INTEGER AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(128) NOT NULL,
@@ -16,8 +20,8 @@ CREATE TABLE article (
     id INTEGER AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(256),
     description VARCHAR(4096),
-    created DATETIME,
-    update DATETIME,
+    created TIMESTAMP,
+    updated TIMESTAMP,
     member_id INTEGER,
     FOREIGN KEY(member_id) REFERENCES member(id)
 );
