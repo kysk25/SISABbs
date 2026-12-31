@@ -1,9 +1,12 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.MemberForm;
+import com.example.demo.dto.PasswordForm;
+import com.example.demo.model.MemberUser;
 import com.example.demo.service.MemberService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,14 +34,12 @@ public class HomeController {
     }
 
     @GetMapping("/signup")
-    public String getMemberAdd(@ModelAttribute("member") MemberForm
-                               memberForm) {
+    public String getMemberAdd(@ModelAttribute("member") MemberForm memberForm) {
         return "signup";
     }
 
     @PostMapping("/signup")
-    public String postMemberAdd(@Valid @ModelAttribute("member")
-                                MemberForm memberForm, BindingResult bindingResult) {
+    public String postMemberAdd(@Valid @ModelAttribute("member") MemberForm memberForm, BindingResult bindingResult) {
         if (memberForm.getPassword() == null || memberForm.getPassword().trim().length() < 8) {
             bindingResult.rejectValue("password", "NotBlank", "패스워드를 8글자 이상 입력하세요");
         }
@@ -52,6 +53,30 @@ public class HomeController {
             return "signup";
         }
         memberService.create(memberForm);
+        return "redirect:/";
+    }
+
+    @GetMapping("/password")
+    public String getPassword(@ModelAttribute("password") PasswordForm passwordForm) {
+        return "password";
+    }
+
+    @PostMapping("/password")
+    public String postPassword(@Valid @ModelAttribute("password") PasswordForm passwordForm,
+                               BindingResult bindingResult,
+                               @AuthenticationPrincipal MemberUser userDetails) {
+
+        if (!memberService.checkPassword(userDetails.getId(), passwordForm.getOld())) {
+            bindingResult.rejectValue("old", "MissMatch", "비밀번호가 잘못 되었습니다");
+        }
+        if (!passwordForm.getPassword().equals(passwordForm.getPasswordConfirm())) {
+            bindingResult.rejectValue("passwordConfirm", "MissMatch", "비밀번호가 잘못 되었습니다");
+        }
+        if (bindingResult.hasErrors()) {
+            return "/password";
+        }
+
+        memberService.updatePassword(userDetails.getId(), passwordForm.getPassword());
         return "redirect:/";
     }
 }
