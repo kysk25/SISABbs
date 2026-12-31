@@ -1,8 +1,8 @@
 package com.example.demo.config;
 
-import com.example.demo.model.MemberUser;
 import com.example.demo.model.Authority;
 import com.example.demo.model.Member;
+import com.example.demo.model.MemberUserDetails;
 import com.example.demo.repository.AuthorityRepository;
 import com.example.demo.repository.MemberRepository;
 import org.springframework.context.annotation.Bean;
@@ -55,7 +55,7 @@ public class SecurityConfiguration {
             public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
                 Member member = memberRepository.findByEmail(username).orElseThrow();
                 List<Authority> authorities = authorityRepository.findByMember(member);
-                return new MemberUser(member, authorities);
+                return new MemberUserDetails(member, authorities);
             }
         };
     }
